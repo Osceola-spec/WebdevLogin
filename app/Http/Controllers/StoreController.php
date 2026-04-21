@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\ProductCategory;
 use Illuminate\Http\Request;
 use App\Models\Product;
+use Illuminate\Support\Facades\Gate;
 
 
 class StoreController extends Controller
@@ -23,6 +24,10 @@ class StoreController extends Controller
         ]);
     }
     public function insert_product(Request $request){
+        if(!Gate::allows('insert-product')) {
+            abort(403, 'Unauthorized Action');
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'details' => 'nullable|string',
@@ -72,6 +77,9 @@ class StoreController extends Controller
     }
 
     public function update_product(Request $request, $product_id){
+        if(!Gate::allows('update-product')) {
+            abort(403, 'Unauthorized Action');
+        }
         $request->validate([
             'name' => 'required|string|max:255',
             'details' => 'nullable|string',
@@ -116,6 +124,9 @@ class StoreController extends Controller
     }
 
     public function delete_product($product_id){
+        if(!Gate::allows('delete-product')) {
+            abort(403, 'Unauthorized Action');
+        }
         $product = Product::findOrFail($product_id);
         $product->delete();
         return redirect()->route('store')->with('success', 'Product deleted successfully!');
